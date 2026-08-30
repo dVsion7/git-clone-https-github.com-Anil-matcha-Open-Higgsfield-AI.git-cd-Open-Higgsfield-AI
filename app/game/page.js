@@ -9,7 +9,7 @@ const PIPE_WIDTH = 78;
 const PIPE_SPEED = 190;
 const PIPE_INTERVAL = 1450;
 const BIRD_RADIUS = 16;
-const STORAGE_KEY = 'sky-hopper-best-score';
+const STORAGE_KEY = 'glide-squirrel-best-score';
 
 export default function GamePage() {
   const canvasRef = useRef(null);
@@ -211,24 +211,109 @@ export default function GamePage() {
     function drawBird() {
       const s = stateRef.current;
       const birdX = width * 0.32;
+      const R = BIRD_RADIUS * 1.3;
+      // Membrane spreads wide while climbing, folds in on a dive.
+      const spread = Math.max(0.3, Math.min(1.25, 1 - s.rotation));
+
       ctx.save();
       ctx.translate(birdX, s.birdY);
       ctx.rotate(s.rotation);
-      ctx.fillStyle = '#ffd23f';
+
+      // Fluffy striped tail, trailing behind.
+      ctx.fillStyle = '#a9764f';
       ctx.beginPath();
-      ctx.arc(0, 0, BIRD_RADIUS, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ff9f1c';
-      ctx.beginPath();
-      ctx.moveTo(BIRD_RADIUS - 2, 0);
-      ctx.lineTo(BIRD_RADIUS + 10, -4);
-      ctx.lineTo(BIRD_RADIUS + 10, 4);
+      ctx.moveTo(-R * 0.55, R * 0.05);
+      ctx.quadraticCurveTo(-R * 1.7, R * 0.75, -R * 1.15, R * 1.6);
+      ctx.quadraticCurveTo(-R * 0.45, R * 1.25, -R * 0.25, R * 0.45);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#22223b';
+      ctx.fillStyle = '#d8ac7c';
       ctx.beginPath();
-      ctx.arc(5, -5, 2.4, 0, Math.PI * 2);
+      ctx.moveTo(-R * 0.65, R * 0.25);
+      ctx.quadraticCurveTo(-R * 1.35, R * 0.8, -R * 1.02, R * 1.32);
+      ctx.quadraticCurveTo(-R * 0.55, R * 0.98, -R * 0.45, R * 0.5);
+      ctx.closePath();
       ctx.fill();
+
+      // Gliding membrane (patagium) — top and bottom flaps.
+      ctx.fillStyle = 'rgba(235, 206, 163, 0.92)';
+      ctx.strokeStyle = 'rgba(122, 92, 58, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(R * 0.75, -R * 0.25);
+      ctx.quadraticCurveTo(R * 0.15, -R * 1.5 * spread, -R * 0.95, -R * 0.85 * spread);
+      ctx.quadraticCurveTo(-R * 0.35, -R * 0.4, -R * 0.5, R * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(R * 0.75, R * 0.25);
+      ctx.quadraticCurveTo(R * 0.15, R * 1.5 * spread, -R * 0.95, R * 0.85 * spread);
+      ctx.quadraticCurveTo(-R * 0.35, R * 0.4, -R * 0.5, -R * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Round, plush body with cream belly.
+      ctx.fillStyle = '#8a6b47';
+      ctx.beginPath();
+      ctx.ellipse(-R * 0.1, R * 0.05, R * 0.95, R * 0.78, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f5e6c8';
+      ctx.beginPath();
+      ctx.ellipse(-R * 0.18, R * 0.28, R * 0.5, R * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Big rounded head, Pixar-proportioned.
+      ctx.fillStyle = '#8a6b47';
+      ctx.beginPath();
+      ctx.arc(R * 0.55, -R * 0.12, R * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ears with lighter inner fur.
+      ctx.fillStyle = '#8a6b47';
+      ctx.beginPath();
+      ctx.arc(R * 0.28, -R * 0.75, R * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(R * 0.86, -R * 0.8, R * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e9bd8d';
+      ctx.beginPath();
+      ctx.arc(R * 0.28, -R * 0.72, R * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(R * 0.86, -R * 0.77, R * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cream muzzle patch.
+      ctx.fillStyle = '#f5e6c8';
+      ctx.beginPath();
+      ctx.ellipse(R * 0.95, R * 0.08, R * 0.36, R * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Blush.
+      ctx.fillStyle = 'rgba(255, 140, 140, 0.4)';
+      ctx.beginPath();
+      ctx.arc(R * 0.48, R * 0.14, R * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Big cute eye with a catchlight.
+      ctx.fillStyle = '#2a1f14';
+      ctx.beginPath();
+      ctx.arc(R * 0.62, -R * 0.24, R * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(R * 0.68, -R * 0.31, R * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Little nose.
+      ctx.fillStyle = '#3a2a1c';
+      ctx.beginPath();
+      ctx.ellipse(R * 1.28, R * 0.02, R * 0.1, R * 0.08, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.restore();
     }
 
@@ -236,7 +321,7 @@ export default function GamePage() {
       const s = stateRef.current;
       s.particles.forEach((p) => {
         ctx.globalAlpha = Math.max(p.life, 0);
-        ctx.fillStyle = '#ffd23f';
+        ctx.fillStyle = '#d8ac7c';
         ctx.beginPath();
         ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
         ctx.fill();
@@ -283,7 +368,7 @@ export default function GamePage() {
 
         {status !== 'playing' && (
           <div style={styles.overlay}>
-            <h1 style={styles.title}>Sky Hopper</h1>
+            <h1 style={styles.title}>Glide Squirrel</h1>
             {status === 'over' && (
               <div style={styles.resultBox}>
                 <p style={styles.resultLabel}>Score</p>
